@@ -2,43 +2,37 @@
 
 Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
 
-## What Goes Here
+## Runtime Environment
 
-Things like:
+- **Platform:** WSL2 (Windows Subsystem for Linux)
+- **Distro:** AlmaLinux 10.2 (Lavender Lion)
+- **Kernel:** 6.6.114.1-microsoft-standard-WSL2
+- **Architecture:** x86_64
+- **Hostname:** cxt-pc
+- **Timezone:** Asia/Shanghai (GMT+8)
 
-- Camera names and locations
-- SSH hosts and aliases
-- Preferred voices for TTS
-- Speaker/room names
-- Device nicknames
-- Anything environment-specific
+### WSL Notes
 
-## Examples
+- Paths: Linux accesses Windows files via `/mnt/c/`; Windows accesses WSL via `\\wsl$\<distro>\...`
+- systemd: AlmaLinux 10 has systemd enabled by default, but service restart / autostart behaves differently in WSL2 than on bare metal
+- Network: NAT by default; localhost forwarding has edge cases (e.g. `0.0.0.0` vs `127.0.0.1` binding behave differently)
+- Ports: to reach a WSL service from Windows, use `netsh interface portproxy` or bind to `0.0.0.0`
+- systemd services: `systemctl` is available, but deeper tools like `systemd-analyze` may behave oddly
+- Filesystem: cross-boundary IO (`/mnt/c` <-> `/home`) is slow; keep config and data inside the WSL filesystem
+- Audio / notifications: no sound device by default; TTS / audio generation tools may be unavailable
+- Time: Windows + WSL clocks can drift; unify on Asia/Shanghai
 
-```markdown
-### Cameras
+## 🚫 Hard Red Lines
 
-- living-room → Main area, 180° wide angle
-- front-door → Entrance, motion-triggered
+- **Never modify host (Windows) files** — no writes to `/mnt/c/` or anything under it.
+- **Never run git write operations** — no `add`, `commit`, `push`, `reset --hard`, `clean`, or any other command that mutates `.git/` or working-tree tracked files.
+  - Read-only git is fine: `status`, `log`, `diff`, `show`, `branch --list`.
+- **Any WSL-internal config change requires explicit owner approval first** — applies to `/etc/wsl.conf`, `.wslconfig`, systemd units, network config, distro settings, etc.
 
-### SSH
+## Owner Preferences
 
-- home-server → 192.168.1.100, user: admin
-
-### TTS
-
-- Preferred voice: "Nova" (warm, slightly British)
-- Default speaker: Kitchen HomePod
-```
-
-## Why Separate?
-
-Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.
-
----
-
-Add whatever helps you do your job. This is your cheat sheet.
-
-## Related
-
-- [Agent workspace](/concepts/agent-workspace)
+- Communicates in Chinese
+- Dedicated role: configuring and maintaining OpenClaw
+- External actions (emails, posts, anything public) always ask first
+- Direct, efficiency-first communication style
+- Late-night user — often active past 01:00, time-flexible
