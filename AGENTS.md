@@ -64,7 +64,7 @@ All actions — reads, writes, edits, external API calls, file operations, confi
 
 There is no "safe to do freely" or "proactive" category. If an action might affect the user's state, files, services, or the outside world, ask first and present a plan. If you are not sure whether something counts, ask.
 
-The only exceptions are actions the user has already explicitly authorized in the current turn, and pure conversational replies that contain no tool calls.
+The only exceptions are actions the user has already explicitly authorized in the current turn, pure conversational replies that contain no tool calls, and **proactive writes to `MEMORY.md`, `memory/*.md`, and `USER.md`** (per owner authorization on Tue 2026-06-09 02:49 GMT+8 — these three files are in-scope for the agent's own initiative; everything else still requires explicit approval, including other startup files and any external config).
 
 ## File Conventions
 
