@@ -29,6 +29,23 @@ Skills define _how_ tools work. This file is for _your_ specifics — the stuff 
   - Read-only git is fine: `status`, `log`, `diff`, `show`, `branch --list`.
 - **Any WSL-internal config change requires explicit owner approval first** — applies to `/etc/wsl.conf`, `.wslconfig`, systemd units, network config, distro settings, etc.
 
+## Skill Development
+
+**Before writing or modifying any OpenClaw skill, read these two skills in full and follow their conventions:**
+
+- **`skill-creator`** — the upstream convention for SKILL.md structure, frontmatter format, file layout, and authoring flow. Read this first.
+- **`skill-testing`** — the project convention for `tests/{unit,integration}/` layout, basename-aligned naming, branch coverage rules, and full-output assertion rules. Read this before adding or touching any `tests/` directory.
+
+Both skills ship with OpenClaw. Do not invent your own structure — read what they say, then follow it. If their rules conflict, surface the conflict to the owner before picking a side.
+
+## Python Coding
+
+**Before writing or reviewing any Python code, read this skill in full and follow its rules:**
+
+- **`python-coding-rules`** — the project convention for typeguard runtime checks, no union without owner approval, dataclass over dict, and `jsonschema` for external dicts. Lives at `~/.openclaw/skills/python-coding-rules/SKILL.md`.
+
+This applies to every Python file the agent reads, writes, or reviews, not just OpenClaw skills. The rule takes precedence over generic Python style guidance the model already knows.
+
 ## Owner Preferences
 
 - Communicates in Chinese
