@@ -19,6 +19,11 @@ Skills define _how_ tools work. This file is for _your_ specifics — the stuff 
 - Audio / notifications: no sound device by default; TTS / audio generation tools may be unavailable
 - Time: Windows + WSL clocks can drift; unify on Asia/Shanghai
 
+## 🔧 Exec environment
+
+- **Env vars** (other than `PATH`): come from **`~/.openclaw/.env` only** — single source for the daemon, `exec`, and plugins (e.g. `minimax`). Edit `.env`, restart the gateway. **Never** set them via the systemd unit (`~/.config/systemd/user/openclaw-gateway.service`), `/etc/wsl.conf`, `.wslconfig`, shell rc, or per-call `env.PATH` / `LD_*` — ignored or rejected.
+- **`PATH`**: use `tools.exec.pathPrepend` in `openclaw.json`. `exec` (host=gateway) merges login-shell `PATH` + `pathPrepend`; `.env` `PATH=`, `env.PATH` overrides, `/usr/local/bin` symlinks, and systemd unit edits are all ignored or rejected.
+
 ## 🚫 Hard Red Lines
 
 - **Never modify host (Windows) files** — no writes to `/mnt/c/` or anything under it.
@@ -51,10 +56,6 @@ This applies to every Python file the agent reads, writes, or reviews, not just 
 - External actions (emails, posts, anything public) always ask first
 - Direct, efficiency-first communication style
 - Late-night user — often active past 01:00, time-flexible
-
-## .env mechanism
-
-OpenClaw does not load `~/.bashrc`; secrets go in `~/.openclaw/.env`, and the `exec` tool and the `minimax` plugin read them from there. The systemd unit (`/home/cxt/.config/systemd/user/openclaw-gateway.service`) does NOT set `EnvironmentFile=` or any `Environment=` for these keys. The exact injection point (how `.env` reaches `process.env`) was not traced.
 
 ## Network / tool reachability test matrix (2026-06-19 15:00 GMT+8, multi-round test)
 
