@@ -73,4 +73,4 @@ This applies to every Python file the agent reads, writes, or reviews, not just 
 | web_search minimax region:unset | ❌ timeout | ❌ | ✅ | ✅ |
 | web_search minimax region:cn | ✅ | ✅ | ✅ | ✅ |
 
-**To make all tools reachable under TUN + fake-IP: open TUN in Windows Clash, turn off Clash's "system proxy" (IE proxy) toggle, and set `tools.web.fetch.ssrfPolicy.allowRfc2544BenchmarkRange: true` in OpenClaw config.** Note: the "system proxy" toggle only affects Windows-side applications (Chrome, PowerShell, curl.exe) that read the IE proxy registry. WSL is a separate VM and does not read it — WSL's `curl` / `web_fetch` / `web_search` go through the Windows network stack regardless of that toggle, so for WSL-side tools the only required piece is TUN + the OpenClaw ssrfPolicy opt-in.
+TUN off means no internet. TUN on means `web_fetch` gets blocked. TUN on **and** `tools.web.fetch.ssrfPolicy.allowRfc2544BenchmarkRange: true` in `openclaw.json` is required for all network tools to work.
