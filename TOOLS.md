@@ -2,15 +2,6 @@
 
 Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
 
-## Runtime Environment
-
-- **Platform:** WSL2 (Windows Subsystem for Linux)
-- **Distro:** AlmaLinux 10.2 (Lavender Lion)
-- **Kernel:** 6.6.114.1-microsoft-standard-WSL2
-- **Architecture:** x86_64
-- **Hostname:** cxt-pc
-- **Timezone:** Asia/Shanghai (GMT+8)
-
 ### WSL Notes
 
 - Paths: Linux accesses Windows files via `/mnt/c/`; Windows accesses WSL via `\\wsl$\<distro>\...`
@@ -53,3 +44,67 @@ This applies to every Python file the agent reads, writes, or reviews, not just 
 - External actions (emails, posts, anything public) always ask first
 - Direct, efficiency-first communication style
 - Late-night user — often active past 01:00, time-flexible
+
+## Network / tool reachability test matrix (2026-06-19 15:00 GMT+8, multi-round test)
+
+Test environment: WSL2 host proxy 7897 (fake-ip) + TUN mode combinations.
+
+| Tool / target | Proxy+TUN both off | Proxy only | TUN only | Proxy+TUN both on |
+|---|---|---|---|---|
+| curl docs.openclaw.ai | ✅ 200 | ✅ | ✅ | ❌ |
+| curl www.google.com | ❌ timeout | ❌ | ✅ | ❌ |
+| curl www.baidu.com | ✅ 200 | ✅ | ✅ | ❌ |
+| image_generate minimax/image-01 | ✅ OK | ✅ | ❌ Blocked: resolves to private/internal IP | ❌ |
+| web_fetch www.baidu.com | ✅ 200 | ✅ | ❌ Blocked: resolves to private/internal/special-use IP | ❌ |
+| web_fetch www.google.com | ❌ Blocked: private IP | ❌ | ❌ Blocked: resolves to private/internal/special-use IP | ❌ |
+| web_fetch docs.openclaw.ai | ✅ 200 | ✅ | ❌ Blocked: resolves to private/internal/special-use IP | ❌ |
+| web_search minimax region:global | ❌ timeout | ❌ | ✅ | ✅ |
+
+## Probe proxy / TUN state before any network tool (2026-06-19 15:03 GMT+8 owner directive)
+
+**Do NOT guess the current proxy/TUN state. Do NOT fire curl / web_fetch / image_generate / web_search blindly** without first knowing which mode is active.
+
+### Probe commands (run 1-2 of these at the start of any turn that needs the network)
+
+```bash
+# Is proxy 7897 up? (200 = proxy on)
+curl -sS -o /dev/null -w "%{http_code}\n" --max-time 5 https://www.google.com
+
+# Is TUN up? (returns 198.18.x.x = TUN on, fake-ip mode)
+nslookup docs.openclaw.ai 2>&1 | grep -E "Address:"
+
+# Route-level cross-check (optional, corroborates nslookup)
+ip route | grep -E "tun|7897"
+```
+
+Mode inference:
+- Proxy 7897 reachable + TUN off → **"Proxy only"** mode
+- TUN on + proxy unreachable → **"TUN only"** mode
+- Both on → **"Proxy+TUN both on"** mode (worst, almost everything fails — **ask owner to disable one**)
+- Both off → **"Both off"** mode
+
+### Tool selection decision tree (after probing)
+
+| Mode | curl | web_fetch | image_generate | web_search |
+|---|---|---|---|---|
+| Proxy only | ✅ | ✅ | ✅ | ✅ |
+| TUN only | ✅ | ❌ blocked by SSRF | ❌ blocked by SSRF | ✅ |
+| Proxy+TUN both on | ❌ route conflict | ❌ | ❌ | ✅ |
+| Both off | ✅ docs/baidu<br>❌ google | ✅ docs/baidu<br>❌ google | ✅ | ❌ google domain |
+
+### Error-to-mode mapping (agent cannot change proxy/TUN; only diagnose and report)
+
+When a tool fails, use the error to confirm the inferred mode and **report the finding to the owner** (do not attempt to flip proxy/TUN yourself).
+
+- Error `Blocked: resolves to private/internal/special-use IP` (from web_fetch / image_generate) → confirms TUN is on (fake-ip `198.18.0.0/15` trips the SSRF check). Tell the owner: TUN is active and is blocking these tools.
+- Error `timeout` reaching google → confirms proxy is off. Tell the owner: proxy is not enabled.
+- `Proxy+TUN both on` mode times out on docs/baidu too → confirms route collision. Tell the owner: both are on and the routes are fighting.
+- Probe results contradict observed tool behavior → ask the owner to confirm the current mode, do not brute-force retries.
+
+### Per-turn flow
+
+1. Run probe commands → determine current mode
+2. Look up the decision tree → know which tools are usable
+3. Pick the right tool → execute
+4. On failure, consult the error-to-mode mapping and **report the diagnosis to the owner**; do not retry, do not change proxy/TUN
+
