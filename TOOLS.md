@@ -45,6 +45,10 @@ This applies to every Python file the agent reads, writes, or reviews, not just 
 - Direct, efficiency-first communication style
 - Late-night user — often active past 01:00, time-flexible
 
+## .env mechanism
+
+OpenClaw does not load `~/.bashrc`; secrets go in `~/.openclaw/.env`, and the `exec` tool and the `minimax` plugin read them from there. The systemd unit (`/home/cxt/.config/systemd/user/openclaw-gateway.service`) does NOT set `EnvironmentFile=` or any `Environment=` for these keys. The exact injection point (how `.env` reaches `process.env`) was not traced.
+
 ## Network / tool reachability test matrix (2026-06-19 15:00 GMT+8, multi-round test)
 
 Test environment: WSL2 host proxy 7897 (fake-ip) + TUN mode combinations.
@@ -58,7 +62,8 @@ Test environment: WSL2 host proxy 7897 (fake-ip) + TUN mode combinations.
 | web_fetch www.baidu.com | ✅ 200 | ✅ | ❌ Blocked: resolves to private/internal/special-use IP | ❌ |
 | web_fetch www.google.com | ❌ Blocked: private IP | ❌ | ❌ Blocked: resolves to private/internal/special-use IP | ❌ |
 | web_fetch docs.openclaw.ai | ✅ 200 | ✅ | ❌ Blocked: resolves to private/internal/special-use IP | ❌ |
-| web_search minimax region:global | ❌ timeout | ❌ | ✅ | ✅ |
+| web_search minimax region:unset | ❌ timeout | ❌ | ✅ | ✅ |
+| web_search minimax region:cn | ✅ | ✅ | ✅ | ✅ |
 
 ## Probe proxy / TUN state before any network tool (2026-06-19 15:03 GMT+8 owner directive)
 
