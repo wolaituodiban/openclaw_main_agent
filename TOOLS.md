@@ -21,8 +21,9 @@ Skills define _how_ tools work. This file is for _your_ specifics — the stuff 
 
 ## 🔧 Exec environment
 
-- **Env vars** (other than `PATH`): come from **`~/.openclaw/.env` only** — single source for the daemon, `exec`, and plugins (e.g. `minimax`). Edit `.env`, restart the gateway. **Never** set them via the systemd unit (`~/.config/systemd/user/openclaw-gateway.service`), `/etc/wsl.conf`, `.wslconfig`, shell rc, or per-call `env.PATH` / `LD_*` — ignored or rejected.
-- **`PATH`**: use `tools.exec.pathPrepend` in `openclaw.json`. `exec` (host=gateway) merges login-shell `PATH` + `pathPrepend`; `.env` `PATH=`, `env.PATH` overrides, `/usr/local/bin` symlinks, and systemd unit edits are all ignored or rejected.
+- **Env vars** (other than `PATH`): come from **`~/.openclaw/.env` only** — single source for the daemon, `exec`, and plugins (e.g. `minimax`). Edit `.env`, restart the gateway. **Never** set them via the systemd unit (`~/.config/systemd/user/openclaw-gateway.service`), `/etc/wsl.conf`, `.wslconfig`, shell rc, or `LD_*` overrides — ignored.
+  - Config files (e.g. `openclaw.json`) may use `${VAR}` placeholders; OpenClaw resolves them from `~/.openclaw/.env` and expands them at config load time.
+- **`PATH`**: use `tools.exec.pathPrepend` in `openclaw.json`. `exec` merges login-shell `PATH` with `pathPrepend`. `.env` `PATH=`, `/usr/local/bin` symlinks, and systemd unit edits are all ignored.
 
 ## 🚫 Hard Red Lines
 
