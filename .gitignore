@@ -1,5 +1,2 @@
 .openclaw/
-memory/
-BOOTSTRAP.md
-MEMORY.md
-USER.md
+openclaw-workspace-state.json
