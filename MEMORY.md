@@ -41,3 +41,12 @@ MEMORY.md / skill SKILL.md —— **这些文件都是 agent 写的**。
 2. **必须**把命令本身 + 关键输出片段记进 memory，不能只写结论
 3. 同一个字段被 owner 纠正 ≥2 次还没说对 → **停下来主动 read 确认**，
    不要继续凭印象答
+
+## 已验证的配置状态（2026-06-28 15:12 GMT+8）
+
+- `~/.openclaw/openclaw.json` line 47：`skill_workshop` 在 main agent 的
+  `tools.deny` 列表里。已用 `grep -n skill_workshop ~/.openclaw/openclaw.json`
+  + `read` 校验过 — 确认是 deny 不是 allow。
+- **新 skill 走 IDE 直改 `~/.openclaw/skills/<name>/`，不要再调
+  `skill_workshop`**。校验用
+  `python3 /usr/lib/node_modules/openclaw/skills/skill-creator/scripts/quick_validate.py <path>`。

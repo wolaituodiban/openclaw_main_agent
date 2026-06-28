@@ -50,6 +50,10 @@ Both skills ship with OpenClaw. Do not invent your own structure — read what t
 
 This applies to every Python file the agent reads, writes, or reviews, not just OpenClaw skills. The rule takes precedence over generic Python style guidance the model already knows.
 
+## Code Development
+
+Read `~/.openclaw/skills/dev-doc-driven/SKILL.md` before any code development beyond single-file edits.
+
 ## Owner Preferences
 
 - Communicates in Chinese
